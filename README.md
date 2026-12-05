@@ -191,6 +191,9 @@ The first run installs `zstandard` and may take a moment. `uv sync` prepares the
 environment without starting the editor. uv uses the Python version named in
 `.python-version` (3.12), downloading it if needed.
 
+On Windows, `build_windows.bat` builds `dist\FEFW Save Editor.exe` from this
+checkout (it needs uv and does the same steps as the release workflow).
+
 Without uv, install `zstandard` into any Python 3.10+ that has Tkinter and run
 `python editor.py`.
 
@@ -362,7 +365,8 @@ PNGs into `icons/items/` and `icons/units/` to use real images; see
 | Feature modules and `.json` catalogues | Units, story, supports, maps, tutorials, blessings, functions, deeds and Boons |
 | `build_*.py`, `msbt.py` | Rebuild name and item tables from your own game dump |
 | `icons/` | Optional item and unit images |
-| `pyproject.toml`, `uv.lock`, `.python-version`, `FEFW Save Editor.bat` | uv project, pinned dependencies and Windows launcher |
+| `pyproject.toml`, `uv.lock`, `.python-version` | uv project and pinned dependencies |
+| `FEFW Save Editor.bat`, `build_windows.bat` | Windows launcher and local `.exe` build |
 | `.github/workflows/` | Source checks and release packaging |
 
 `editor_settings.json` is created beside the editor on first use.
