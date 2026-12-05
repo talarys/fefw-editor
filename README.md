@@ -114,10 +114,11 @@ the same amount. Max HP is stored separately and always equals a fixed base
 plus the HP gained, so changing HP gained moves max HP with it.
 
 The nine gains share a budget of five points per level, so a level 12 unit can
-have at most 60 points in total. The Stats page shows how many points are left;
-an increase that would go over the budget is refused, while lowering a stat is
-always allowed. A save edited before this limit existed may show as over budget
-and can be trimmed the same way.
+have at most 60 points in total, and no single stat can be above the unit's
+level (12 here). The Stats page shows how many points are left; an increase that
+would go over either limit is refused, while lowering a stat is always allowed.
+A save edited before these limits existed, or a unit whose level was lowered,
+may show values above them and can be trimmed the same way.
 
 **Growth seed** shows the selected unit's currently stored growth seed as eight
 hexadecimal digits. It is read-only and follows the selected save slot. A dash

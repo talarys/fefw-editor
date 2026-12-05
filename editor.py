@@ -1137,12 +1137,14 @@ class App(AdvancedMixin, tk.Tk):
                        "bases, and stat-up items aren't included. Raising one raises the "
                        f"in-game stat by the same amount. Each level funds "
                        f"{STAT_POINTS_PER_LEVEL} points across the nine stats (level × "
-                       f"{STAT_POINTS_PER_LEVEL}); increases past that total are refused."
+                       f"{STAT_POINTS_PER_LEVEL}), no single stat can go above the unit's "
+                       f"level, and increases past either limit are refused."
                   ).pack(anchor="w")
 
         grid = ttk.Frame(tab, style="Card.TFrame")
         grid.pack(fill="x")
         self.stat_vars, self.stat_bars = [], []
+        self._stat_field_spins: list[ttk.Spinbox] = []
         for i, name in enumerate(STAT_NAMES):
             cell = ttk.Frame(grid, style="Card.TFrame", padding=(0, 0, 24, 18))
             cell.grid(row=i // 3, column=i % 3, sticky="ew")
@@ -1160,6 +1162,7 @@ class App(AdvancedMixin, tk.Tk):
                              validatecommand=vcmd, style="Stat.TSpinbox")
             sp.pack(side="left")
             self._stat_spins.append(sp)
+            self._stat_field_spins.append(sp)
             sp.bind("<Return>", lambda e, i=i: self.commit_stat(i))
             sp.bind("<FocusOut>", lambda e, i=i: self.commit_stat(i))
             bar = Bar(body, self, width=100, height=6)
@@ -2283,6 +2286,7 @@ class App(AdvancedMixin, tk.Tk):
             v.set(str(u.stats[i]))
             self.stat_bars[i].set(u.stats[i] / top)
         self._update_copies_chip(u)
+        self._set_stat_caps(u.level)
         self._refresh_points_budget(u)
         self.refresh_skills()
         self.refresh_inventory()
@@ -2344,6 +2348,7 @@ class App(AdvancedMixin, tk.Tk):
             self._tree_lv(u.uid, v)
             self.unit_sub.configure(text=f"{u.job}   ·   Level {v}   ·   {u.pid.replace('PID_', '')}")
             self._update_copies_chip(u)
+            self._set_stat_caps(v)
             self._refresh_points_budget(u)
             self.flash(f"{u.name}: level → {v}  ({self._where(n, s)})")
 
@@ -2378,6 +2383,11 @@ class App(AdvancedMixin, tk.Tk):
         if v is None:
             return self._bad_input(var, 0, STAT_MAX, u.stats[i], STAT_NAMES[i])
         if v == self._shown.get(i):
+            return
+        if v > u.stats[i] and v > u.level:
+            var.set(str(u.stats[i]))
+            self.flash(f"{STAT_NAMES[i]} cannot be above the unit's level ({u.level}).",
+                       "warn")
             return
         budget = self._stat_budget(u.level)
         if v > u.stats[i] and sum(u.stats) - u.stats[i] + v > budget:
@@ -2415,6 +2425,12 @@ class App(AdvancedMixin, tk.Tk):
 
     def _stat_budget(self, level) -> int:
         return max(0, int(level)) * STAT_POINTS_PER_LEVEL
+
+    def _set_stat_caps(self, level) -> None:
+        """No single stat may exceed the unit's level; the spinboxes stop there."""
+        cap = max(1, min(STAT_MAX, int(level)))
+        for sp in self._stat_field_spins:
+            sp.configure(to=cap)
 
     def _refresh_points_budget(self, u) -> None:
         """Show how many of the level × 5 points are still free to allocate."""
