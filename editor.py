@@ -459,6 +459,7 @@ class App(AdvancedMixin, tk.Tk):
         self._gold_cands: list[int] = []
         self._inv_items: list[tuple[int, int, int]] = []
         self._conv_rows: list = []          # ConvoyRow, in slot order
+        self._conv_sort: str | None = None   # "kind" / "kind_desc" when the Type header sorted it
         self._skill_rows: list = []
         self._shown: dict = {}
         self._skill_shown: dict[int, int] = {}
@@ -1279,7 +1280,8 @@ class App(AdvancedMixin, tk.Tk):
         self.conv_tree = scrolled_tree(left, columns=("kind", "qty"), show="tree headings",
                                        selectmode="extended", height=6)
         self.conv_tree.heading("#0", text="Slot · Item", anchor="w")
-        self.conv_tree.heading("kind", text="Type", anchor="w")
+        self.conv_tree.heading("kind", text="Type", anchor="w",
+                              command=self._conv_sort_by_kind)
         self.conv_tree.heading("qty", text="Qty", anchor="e")
         self.conv_tree.column("#0", width=250)
         self.conv_tree.column("kind", width=90, stretch=False)
@@ -2656,6 +2658,16 @@ class App(AdvancedMixin, tk.Tk):
         self.show_unit()
 
     # ========================================================== convoy
+    def _conv_sort_by_kind(self):
+        """Click Type to sort by item type; click again to reverse it."""
+        self._conv_sort = "kind_desc" if self._conv_sort == "kind" else "kind"
+        descending = self._conv_sort == "kind_desc"
+        arrow, order = ("▼", "descending") if descending else ("▲", "ascending")
+        self.conv_tree.heading("kind", text=f"Type {arrow}", anchor="w",
+                               command=self._conv_sort_by_kind)
+        self.refresh_convoy()
+        self.flash(f"Convoy sorted by type, {order}.")
+
     def refresh_convoy(self, select: list[int] | None = None):
         """List the live convoy.  Tree ids are slot numbers."""
         tree = self.conv_tree
@@ -2667,7 +2679,7 @@ class App(AdvancedMixin, tk.Tk):
         self._conv_rows = [r for r in (conv.rows if conv else []) if r.qty and r.iid]
         names = item_ids()
         q = self.conv_filter.get_query().lower()
-        shown = 0
+        rows = []
         for row in self._conv_rows:
             meta = names.get(row.iid, {})
             kind = item_kind(meta) if meta else "Item"
@@ -2675,7 +2687,13 @@ class App(AdvancedMixin, tk.Tk):
             if q and not all(t in f"{label} {meta.get('jp', '')} {kind}".lower()
                              for t in q.split()):
                 continue
-            tree.insert("", "end", iid=str(row.slot), text=f" {row.slot + 1:>4} · {label}",
+            rows.append((row.slot, row, meta, kind, label))
+        if self._conv_sort:
+            rows.sort(key=lambda r: (r[3].casefold(), r[0]),
+                      reverse=self._conv_sort == "kind_desc")
+        shown = 0
+        for slot, row, meta, kind, label in rows:
+            tree.insert("", "end", iid=str(slot), text=f" {slot + 1:>4} · {label}",
                         image=self.item_icon(row.iid, meta, kind), values=(kind, row.qty))
             shown += 1
         salvage = None

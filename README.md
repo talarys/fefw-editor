@@ -20,7 +20,7 @@ library, or a ready-made Windows `.exe`.
 | Page | What |
 |---|---|
 | **Units** | Level, EXP, HP and stat gains within a level × 5 point budget, with the points left shown; carried items; classes; arts and skills. Add a character from the catalogue, copy one from another save, remove one, restore recruitment, restore a withdrawn unit, or change its **Unit #**, with duplicate checks. |
-| **Convoy** | Add, swap or remove items and materials (including Building Materials), change quantities, stock all materials, and repair damaged storage lists. |
+| **Convoy** | Add, swap or remove items and materials (including Building Materials), change quantities, sort by item type (click the **Type** heading), stock all materials, and repair damaged storage lists. |
 | **Player** | Gold, renown EXP and Karma Shards; difficulty, mode and playthrough number; Part 1/2 and Eshmel Part 3 chapter selection, optional chapter-start files, and **Troubleshoot Progress**. |
 | **Classes** | Current and learned classes, class EXP and the EXP that masters each class, weapon ranks and mastery EXP, with batch editing. |
 | **Supports** | Support points, current level and next-level requirements, and recorded conversations. |
