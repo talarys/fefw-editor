@@ -178,24 +178,21 @@ Keep the editor in a folder you can write to; its settings are saved beside it.
 
 ## Running from source
 
-Use **Python 3.10 or later**, with Tkinter and `zstandard`. Python 3.10 and 3.12
-are the versions used for validation; Python 3.12 is recommended.
-
-With Python 3.12 and Tkinter installed, on Linux/macOS:
+Use **Python 3.10 or later** with Tkinter. Python 3.10 and 3.12 are the versions
+used for validation; Python 3.12 is recommended. [uv](https://docs.astral.sh/uv/)
+sets up the virtual environment and installs the one dependency (`zstandard`)
+from the lockfile:
 
 ```sh
-python3.12 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python editor.py
+uv run editor.py
 ```
 
-On Windows:
+The first run installs `zstandard` and may take a moment. `uv sync` prepares the
+environment without starting the editor. uv uses the Python version named in
+`.python-version` (3.12), downloading it if needed.
 
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe editor.py
-```
+Without uv, install `zstandard` into any Python 3.10+ that has Tkinter and run
+`python editor.py`.
 
 Alternatively, use your distro packages:
 
@@ -210,8 +207,10 @@ sudo apt install python3-tk python3-zstandard
 ```
 
 On Bazzite, the Debian/Ubuntu commands can be used inside an Ubuntu Distrobox.
-The Windows `FEFW Save Editor.bat` launcher also works once its Python has the
-dependencies installed. To open a particular save folder or slot:
+The Windows `FEFW Save Editor.bat` launcher uses uv when it is installed: it
+syncs the environment and then starts the editor without a console window. If uv
+is missing it falls back to a Python that already has `zstandard`. To open a
+particular save folder or slot:
 
 ```sh
 python editor.py "/path/to/save"
@@ -363,7 +362,7 @@ PNGs into `icons/items/` and `icons/units/` to use real images; see
 | Feature modules and `.json` catalogues | Units, story, supports, maps, tutorials, blessings, functions, deeds and Boons |
 | `build_*.py`, `msbt.py` | Rebuild name and item tables from your own game dump |
 | `icons/` | Optional item and unit images |
-| `requirements.txt`, `FEFW Save Editor.bat` | Source dependencies and Windows launcher |
+| `pyproject.toml`, `uv.lock`, `.python-version`, `FEFW Save Editor.bat` | uv project, pinned dependencies and Windows launcher |
 | `.github/workflows/` | Source checks and release packaging |
 
 `editor_settings.json` is created beside the editor on first use.
@@ -380,11 +379,11 @@ different game version, point the scripts at a romfs dump of your own copy of
 the game:
 
 ```
-python build_item_names.py <romfs folder>
-python build_unit_names.py <romfs folder>
-python build_skill_ids.py <romfs folder>
-python build_flag_names.py <romfs folder>/GameData
-python build_map_spots.py <romfs folder>
+uv run python build_item_names.py <romfs folder>
+uv run python build_unit_names.py <romfs folder>
+uv run python build_skill_ids.py <romfs folder>
+uv run python build_flag_names.py <romfs folder>/GameData
+uv run python build_map_spots.py <romfs folder>
 ```
 
 `build_item_names.py` replaces the English item names (until now translated
@@ -397,7 +396,8 @@ place names in the same files.
 
 ## Making a release
 
-1. Bump `__version__` in `editor.py` (e.g. `"1.2.1"`) and merge to `main`.
+1. Bump `__version__` in `editor.py` and `version` in `pyproject.toml` (the
+   checks workflow requires them to match), then merge to `main`.
 2. Actions → **Release** → *Run workflow*, and enter the matching tag
    (`v1.2.1`). Pushing that tag works too.
 

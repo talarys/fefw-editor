@@ -1,0 +1,14 @@
+[project]
+name = "fefw-save-editor"
+version = "1.5.0"
+description = "Save editor for Fire Emblem: Fortune's Weave (Eden / eglantine save slots)"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["zstandard>=0.21"]
+
+# PyInstaller only builds the release binaries; keep it out of the runtime env.
+[dependency-groups]
+build = ["pyinstaller==6.22.3"]
+
+[tool.uv]
+package = false

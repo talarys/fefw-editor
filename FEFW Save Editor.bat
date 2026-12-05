@@ -1,9 +1,19 @@
 @echo off
-rem Launch the Fortune's Weave save editor. Needs Python 3.10+ with zstandard.
+rem Launch the Fortune's Weave save editor. Prefers uv, which creates the
+rem Python 3.12 environment and installs zstandard on first run.
 setlocal
+cd /d "%~dp0"
+where uv >nul 2>nul
+if %errorlevel%==0 (
+    uv sync --quiet
+    if exist ".venv\Scripts\pythonw.exe" (
+        start "" ".venv\Scripts\pythonw.exe" editor.py
+        exit /b
+    )
+)
 where pythonw >nul 2>nul
 if %errorlevel%==0 (
-    start "" pythonw "%~dp0editor.py"
+    start "" pythonw editor.py
 ) else (
-    start "" python "%~dp0editor.py"
+    start "" python editor.py
 )
