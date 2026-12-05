@@ -1,7 +1,7 @@
 """
 Fortune's Weave Save Editor — Fire Emblem: Fortune's Weave (Eden / eglantine slots).
 
-A Tkinter GUI over fefw_save.py.  Every slot in the save folder is loaded; edits
+A Tkinter GUI over fefw/model/fefw_save.py.  Every slot in the save folder is loaded; edits
 stay in memory until you press Save (Ctrl+S), which writes every slot that was
 changed.  With "Apply to every slot" on, an edit goes into the same unit / list
 in every slot of the folder, because mid-chapter the game resumes from a
@@ -25,18 +25,18 @@ sys.path.insert(0, HERE)
 # fefw_layer re-exports all of fefw_save and answers the structural questions
 # (units, item slots, skill lists, convoy, gold) from fefw_core, which reads the
 # save's own block table / unit pool / object tree instead of pattern-matching.
-from fefw_layer import USER_DIR, current_gold  # noqa: E402
-from fefw_layer import set_gold as write_gold  # noqa: E402
-from fefw_layer import (GRADES, ITEM_KINDS, SKILL_NAMES, SKILL_THRESHOLDS,  # noqa: E402
-                        STAT_NAMES, SaveError, SaveFile, live_convoy, set_convoy_item,
-                        set_convoy_qty, default_save_dir, grade_label, grade_of,
-                        is_enemy, is_shadow, is_slot_name, item_category, item_ids,
-                        item_kind, item_label, job_ids, job_name, next_threshold, pick_live)
-import fefw_layer as layer  # noqa: E402
-import supports  # noqa: E402  (support pair chart + conversation flags)
-import fefw_core as core  # noqa: E402  (save object tree: resizing edits)
-from editor_advanced import AdvancedMixin  # noqa: E402  (Player / Classes / Flags pages)
-from ui_util import ScrollableFrame, enable_multi_select, last_tree  # noqa: E402  (Ctrl+A / Shift+drag in tables)
+from fefw.model.fefw_layer import USER_DIR, current_gold  # noqa: E402
+from fefw.model.fefw_layer import set_gold as write_gold  # noqa: E402
+from fefw.model.fefw_layer import (  # noqa: E402
+    GRADES, ITEM_KINDS, SKILL_NAMES, SKILL_THRESHOLDS, STAT_NAMES, SaveError, SaveFile,
+    live_convoy, set_convoy_item, set_convoy_qty, default_save_dir, grade_label,
+    grade_of, is_enemy, is_shadow, is_slot_name, item_category, item_ids, item_kind,
+    item_label, job_ids, job_name, next_threshold, pick_live)
+from fefw.model import fefw_layer as layer  # noqa: E402
+from fefw.model import supports  # noqa: E402  (support pair chart + conversation flags)
+from fefw.model import fefw_core as core  # noqa: E402  (save object tree: resizing edits)
+from fefw.pages.advanced import AdvancedMixin  # noqa: E402  (Player / Classes / Flags pages)
+from fefw.ui_util import ScrollableFrame, enable_multi_select, last_tree  # noqa: E402  (Ctrl+A / Shift+drag in tables)
 
 APP_NAME = "Fortune's Weave Save Editor"
 __version__ = "1.5.0"
@@ -2000,7 +2000,7 @@ class App(AdvancedMixin, tk.Tk):
                   "or use Reload to discard the edits and read the current folder.", parent=self)
             self._populate_slot_box()
             return False
-        import story_files
+        from fefw.model import story_files
         try:
             chapter_writes = story_files.prepare(self.files, self.dirty)
         except Exception as exc:  # noqa: BLE001 — preflight must not write anything
@@ -2195,7 +2195,7 @@ class App(AdvancedMixin, tk.Tk):
         q = self.unit_search.get_query().lower()
         units = sorted(self._unit_map().values(),
                        key=lambda u: (is_enemy(u), u.name.lower()))
-        import unit_entries
+        from fefw.model import unit_entries
         try:
             numbers={u.person:g.unit_number for u,g in unit_entries.roster(self.core_of())} if self.sv else {}
         except core.SaveError:

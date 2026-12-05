@@ -21,7 +21,7 @@ jobs:
         with:
           enable-cache: true
       - run: uv sync --locked --no-managed-python --python "${{ matrix.python }}"
-      - run: uv run python build_flag_names.py --check-labels
+      - run: uv run python tools/build_flag_names.py --check-labels
       - name: Check source and catalogues
         shell: bash
         run: |
@@ -34,13 +34,17 @@ jobs:
           from pathlib import Path
 
           sys.path.insert(0, str(Path.cwd()))
-          for path in Path('.').glob('*.py'):
-              py_compile.compile(str(path), doraise=True)
+          for folder in (Path('.'), Path('fefw'), Path('fefw/model'), Path('fefw/content'),
+                         Path('fefw/pages'), Path('tools')):
+              for path in folder.glob('*.py'):
+                  py_compile.compile(str(path), doraise=True)
           for path in Path('.').glob('*.json'):
               json.loads(path.read_text(encoding='utf-8'))
-          for name in ('editor', 'editor_advanced', 'story_page', 'unit_entry_page',
-                       'tutorial_page', 'blessing_page', 'fast_travel_page',
-                       'facility_page', 'deed_page', 'boon_page', 'map_page'):
+          for name in ('editor', 'fefw.pages.advanced', 'fefw.pages.story_page',
+                       'fefw.pages.unit_entry_page', 'fefw.pages.tutorial_page',
+                       'fefw.pages.blessing_page', 'fefw.pages.fast_travel_page',
+                       'fefw.pages.facility_page', 'fefw.pages.deed_page',
+                       'fefw.pages.boon_page', 'fefw.pages.map_page'):
               importlib.import_module(name)
 
           app_version = re.search(

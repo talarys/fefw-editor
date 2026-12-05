@@ -7,8 +7,9 @@ Before every merge into `main`:
 - Add newly established English names to the Flags catalogue. The Name column
   shows English; Reads As preserves the exact original Japanese identifier.
   Never translate identifiers used for hashing or invent unrecovered names.
-- Run `python build_flag_names.py --refresh-labels`, review the label changes,
-  then run `python build_flag_names.py --check-labels` and relevant tests.
+- Run `uv run python tools/build_flag_names.py --refresh-labels`, review the
+  label changes, then run
+  `uv run python tools/build_flag_names.py --check-labels` and relevant tests.
 - Keep Flags as the furthest-right tab. Preserve evidence labels such as
   Inferred when behaviour has not been tested; header cleanup is not acceptance.
 - Keep private saves, screenshots, videos and game binaries out of Git.

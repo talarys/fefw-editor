@@ -361,10 +361,12 @@ PNGs into `icons/items/` and `icons/units/` to use real images; see
 
 | Files | Purpose |
 |---|---|
-| `editor.py`, `editor_advanced.py`, `*_page.py` | Interface and feature pages |
-| `fefw_core.py`, `fefw_layer.py`, `fefw_save.py` | Save parsing, edits, checksums and writing |
-| Feature modules and `.json` catalogues | Units, story, supports, maps, tutorials, blessings, functions, deeds and Boons |
-| `build_*.py`, `msbt.py` | Rebuild name and item tables from your own game dump |
+| `editor.py` | Program entry point and main window |
+| `fefw/pages/` | Feature pages: units, convoy, supports, classes, story and the advanced pages |
+| `fefw/model/` | Save parsing, edits, checksums and writing |
+| `fefw/content/` | Story, supports, facilities, tutorials and flag catalogues |
+| `.json` files | Name tables and catalogues loaded by the editor |
+| `tools/` | Rebuild name and item tables from your own game dump |
 | `icons/` | Optional item and unit images |
 | `pyproject.toml`, `uv.lock`, `.python-version` | uv project and pinned dependencies |
 | `FEFW Save Editor.bat`, `build_windows.bat` | Windows launcher and local `.exe` build |
@@ -384,20 +386,21 @@ different game version, point the scripts at a romfs dump of your own copy of
 the game:
 
 ```
-uv run python build_item_names.py <romfs folder>
-uv run python build_unit_names.py <romfs folder>
-uv run python build_skill_ids.py <romfs folder>
-uv run python build_flag_names.py <romfs folder>/GameData
-uv run python build_map_spots.py <romfs folder>
+uv run python tools/build_item_names.py <romfs folder>
+uv run python tools/build_unit_names.py <romfs folder>
+uv run python tools/build_skill_ids.py <romfs folder>
+uv run python tools/build_flag_names.py <romfs folder>/GameData
+uv run python tools/build_map_spots.py <romfs folder>
 ```
 
-`build_item_names.py` replaces the English item names (until now translated
-from the Japanese ids, e.g. "Augus' teff") with the game's own English text
-("Orgus Coffee"), matched through the game's message files. Items the game's
-text never names (cut content, cutscene props) get hand translations.
-`build_unit_names.py` names the generic soldiers, enemies and NPCs whose ids are
-Japanese (`EN_女斧盗賊2` → "Axe Thief (female, 2)") from the class, people and
-place names in the same files.
+`tools/build_item_names.py` replaces the English item names (until now
+translated from the Japanese ids, e.g. "Augus' teff") with the game's own
+English text ("Orgus Coffee"), matched through the game's message files. Items
+the game's text never names (cut content, cutscene props) get hand
+translations.
+`tools/build_unit_names.py` names the generic soldiers, enemies and NPCs whose
+ids are Japanese (`EN_女斧盗賊2` → "Axe Thief (female, 2)") from the class,
+people and place names in the same files.
 
 ## Making a release
 

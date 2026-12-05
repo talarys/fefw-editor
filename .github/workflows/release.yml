@@ -65,15 +65,15 @@ jobs:
 
       - name: Check the data files load
         run: >-
-          uv run python -c "import fefw_layer as lay, fefw_core as c, editor_advanced as a, supports;
+          uv run python -c "from fefw.model import fefw_layer as lay, fefw_core as c, supports; from fefw.pages import advanced as a; from fefw.content import worldmap, tutorials, blessings, fast_travel, boons;
           assert lay.item_ids() and lay.unit_ids() and lay.job_ids() and supports.pairs()
           and a.flag_names() and c.id_hash('支援会話_アレキサンドラ_カイ_C')
           and len(supports.point_pairs()) == 2628 and supports.max_points() == 3200
-          and len(__import__('worldmap').catalog().spots) == 864
-          and len(__import__('tutorials').catalog()) == 218
-          and len(__import__('blessings').GODS) == 7
-          and len(__import__('fast_travel').catalog()) == 20
-          and len(__import__('boons').catalog()) == 31"
+          and len(worldmap.catalog().spots) == 864
+          and len(tutorials.catalog()) == 218
+          and len(blessings.GODS) == 7
+          and len(fast_travel.catalog()) == 20
+          and len(boons.catalog()) == 31"
 
       - name: Package
         shell: pwsh
