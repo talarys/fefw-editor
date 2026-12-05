@@ -39,11 +39,12 @@ from editor_advanced import AdvancedMixin  # noqa: E402  (Player / Classes / Fla
 from ui_util import ScrollableFrame, enable_multi_select, last_tree  # noqa: E402  (Ctrl+A / Shift+drag in tables)
 
 APP_NAME = "Fortune's Weave Save Editor"
-__version__ = "1.4.1"
+__version__ = "1.5.0"
 SETTINGS_PATH = os.path.join(USER_DIR, "editor_settings.json")
 ICON_DIR = os.path.join(USER_DIR, "icons")
 
 STAT_MAX = 255          # the record parser rejects stat blocks with values >= 300
+STAT_POINTS_PER_LEVEL = 5  # budget for points gained, spent across the nine stats
 SKILL_MAX = 9999        # find_skills() stops recognising a table above this
 QTY_MAX = 999           # quantities seen in real saves stay well under this
 
@@ -588,6 +589,7 @@ class App(AdvancedMixin, tk.Tk):
         lab("CardFaint.TLabel", p["card"], p["faint"], self.f_small)
         lab("CardBold.TLabel", p["card"], p["fg"], self.f_bold)
         lab("CardH3.TLabel", p["card"], p["fg"], self.f_h3)
+        lab("CardH3Warn.TLabel", p["card"], p["warn"], self.f_h3)
         lab("CardH1.TLabel", p["card"], p["fg"], self.f_h1)
         lab("CardHuge.TLabel", p["card"], p["accent"], self.f_huge)
         lab("CardWarn.TLabel", p["card"], p["warn"], self.f_small)
@@ -1127,14 +1129,16 @@ class App(AdvancedMixin, tk.Tk):
         ghead = ttk.Frame(gh, style="Card.TFrame")
         ghead.pack(fill="x")
         ttk.Label(ghead, text="Points gained from level-ups", style="CardH3.TLabel").pack(side="left")
-        self.match_level_btn = ttk.Button(ghead, text="+1 per level (match level)",
-                                          style="Small.TButton", command=self.stats_match_level)
-        self.match_level_btn.pack(side="right")
+        self.points_lbl = ttk.Label(ghead, text="—", style="CardH3.TLabel")
+        self.points_lbl.pack(side="right")
         ttk.Label(gh, style="CardFaint.TLabel", wraplength=700, justify="left",
                   text="These are what the unit has gained from levelling, not the totals "
                        "shown in game: the game adds them to the unit's class and personal "
                        "bases, and stat-up items aren't included. Raising one raises the "
-                       "in-game stat by the same amount.").pack(anchor="w")
+                       f"in-game stat by the same amount. Each level funds "
+                       f"{STAT_POINTS_PER_LEVEL} points across the nine stats (level × "
+                       f"{STAT_POINTS_PER_LEVEL}); increases past that total are refused."
+                  ).pack(anchor="w")
 
         grid = ttk.Frame(tab, style="Card.TFrame")
         grid.pack(fill="x")
@@ -2238,6 +2242,7 @@ class App(AdvancedMixin, tk.Tk):
         self.inv_tree.delete(*self.inv_tree.get_children())
         self.class_now.configure(text="—")
         self.growth_seed_lbl.configure(text="—")
+        self.points_lbl.configure(text="—", style="CardH3.TLabel")
 
     def _current(self):
         if not self.sv or self.uid is None:
@@ -2278,6 +2283,7 @@ class App(AdvancedMixin, tk.Tk):
             v.set(str(u.stats[i]))
             self.stat_bars[i].set(u.stats[i] / top)
         self._update_copies_chip(u)
+        self._refresh_points_budget(u)
         self.refresh_skills()
         self.refresh_inventory()
         self.class_now.configure(text=u.job)
@@ -2289,7 +2295,6 @@ class App(AdvancedMixin, tk.Tk):
         enemy = is_enemy(u)
         for sp in self._stat_spins:
             sp.configure(state="disabled" if enemy else "normal")
-        self.match_level_btn.configure(state="disabled" if enemy else "normal")
         if enemy:
             self.copies_chip.configure(text="🔒 Enemy / NPC — read-only", style="ChipWarn.TLabel")
         else:
@@ -2339,6 +2344,7 @@ class App(AdvancedMixin, tk.Tk):
             self._tree_lv(u.uid, v)
             self.unit_sub.configure(text=f"{u.job}   ·   Level {v}   ·   {u.pid.replace('PID_', '')}")
             self._update_copies_chip(u)
+            self._refresh_points_budget(u)
             self.flash(f"{u.name}: level → {v}  ({self._where(n, s)})")
 
     def commit_exp(self):
@@ -2373,6 +2379,13 @@ class App(AdvancedMixin, tk.Tk):
             return self._bad_input(var, 0, STAT_MAX, u.stats[i], STAT_NAMES[i])
         if v == self._shown.get(i):
             return
+        budget = self._stat_budget(u.level)
+        if v > u.stats[i] and sum(u.stats) - u.stats[i] + v > budget:
+            var.set(str(u.stats[i]))
+            left = max(0, budget - sum(u.stats))
+            self.flash(f"{STAT_NAMES[i]} {v} would go over the {budget}-point budget "
+                       f"for level {u.level}: {left} points left to allocate.", "warn")
+            return
         self._shown[i] = v
 
         def fn(r, sv):
@@ -2387,6 +2400,7 @@ class App(AdvancedMixin, tk.Tk):
         top = max(40, max(u.stats))
         for k, bar in enumerate(self.stat_bars):
             bar.set(u.stats[k] / top)
+        self._refresh_points_budget(u)
         if n:
             self._update_copies_chip(u)
             self.flash(f"{u.name}: {STAT_LONG[STAT_NAMES[i]]} → {v}  ({self._where(n, s)})")
@@ -2399,37 +2413,21 @@ class App(AdvancedMixin, tk.Tk):
             r.set_hp(new, sv.payload)
             r.max_hp = new
 
-    def stats_match_level(self):
-        """Every stat gained to the unit's level (a level 10 unit: 10 in each),
-        as if each level gave exactly +1 to all of them.  Higher ones come down too."""
-        u = self._current()
-        if not u:
-            return
-        self._commit_form()
-        if all(v == u.level for v in u.stats):
-            self.flash(f"{u.name}: every stat gained is already {u.level}.")
-            return
+    def _stat_budget(self, level) -> int:
+        return max(0, int(level)) * STAT_POINTS_PER_LEVEL
 
-        def fn(r, sv):
-            new = [r.level] * len(r.stats)
-            if new == list(r.stats):
-                return False
-            self._move_max_hp(r, sv, new[0] - r.stats[0])
-            for k, val in enumerate(new):
-                r.set_stat(k, val, sv.payload)
-                r.stats[k] = val
-        n, s = self._edit_units(fn)
-        if not n:
-            return
-        self._shown.update(dict(enumerate(u.stats)))
-        top = max(40, max(u.stats))
-        for k, v in enumerate(self.stat_vars):
-            v.set(str(u.stats[k]))
-            self.stat_bars[k].set(u.stats[k] / top)
-        self.maxhp_lbl.configure(text=str(u.max_hp) if u.max_hp else "—")
-        self._update_copies_chip(u)
-        self.flash(f"{u.name}: every stat gained → {u.level} "
-                   f"({self._where(n, s)})", "ok")
+    def _refresh_points_budget(self, u) -> None:
+        """Show how many of the level × 5 points are still free to allocate."""
+        budget = self._stat_budget(u.level)
+        used = sum(u.stats)
+        left = budget - used
+        if left >= 0:
+            self.points_lbl.configure(text=f"Stat points left: {left} of {budget}",
+                                      style="CardH3.TLabel")
+        else:
+            self.points_lbl.configure(
+                text=f"Stat points over budget: {-left} ({used} of {budget})",
+                style="CardH3Warn.TLabel")
 
     def sync_copies(self):
         u = self._current()
@@ -2454,6 +2452,7 @@ class App(AdvancedMixin, tk.Tk):
         self._shown = {"lvl": lv, "exp": ex, **dict(enumerate(stats))}
         self._tree_lv(u.uid, lv)
         self._update_copies_chip(u)
+        self._refresh_points_budget(u)
         self.flash(f"{u.name}: every copy now matches the values shown ({self._where(n, s)})",
                    "ok")
 

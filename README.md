@@ -19,7 +19,7 @@ library, or a ready-made Windows `.exe`.
 
 | Page | What |
 |---|---|
-| **Units** | Level, EXP, HP and stat gains; carried items; classes; arts and skills. Add a character from the catalogue, copy one from another save, remove one, restore recruitment, restore a withdrawn unit, or change its **Unit #**, with duplicate checks. |
+| **Units** | Level, EXP, HP and stat gains within a level × 5 point budget, with the points left shown; carried items; classes; arts and skills. Add a character from the catalogue, copy one from another save, remove one, restore recruitment, restore a withdrawn unit, or change its **Unit #**, with duplicate checks. |
 | **Convoy** | Add, swap or remove items and materials (including Building Materials), change quantities, stock all materials, and repair damaged storage lists. |
 | **Player** | Gold, renown EXP and Karma Shards; difficulty, mode and playthrough number; Part 1/2 and Eshmel Part 3 chapter selection, optional chapter-start files, and **Troubleshoot Progress**. |
 | **Classes** | Current and learned classes, class EXP and the EXP that masters each class, weapon ranks and mastery EXP, with batch editing. |
@@ -112,6 +112,12 @@ adds the class and personal bases (and stat-up items) on top, so the editor's
 numbers are lower than the unit screen; raising one raises the in-game stat by
 the same amount. Max HP is stored separately and always equals a fixed base
 plus the HP gained, so changing HP gained moves max HP with it.
+
+The nine gains share a budget of five points per level, so a level 12 unit can
+have at most 60 points in total. The Stats page shows how many points are left;
+an increase that would go over the budget is refused, while lowering a stat is
+always allowed. A save edited before this limit existed may show as over budget
+and can be trimmed the same way.
 
 **Growth seed** shows the selected unit's currently stored growth seed as eight
 hexadecimal digits. It is read-only and follows the selected save slot. A dash
