@@ -22,8 +22,9 @@ import os
 import re
 import sys
 
-HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # repo root
-sys.path.insert(0, HERE)
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # repo root
+DATA = os.path.join(ROOT, "data")
+sys.path.insert(0, ROOT)
 import msbt                                   # noqa: E402
 
 ROM = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("FEFW_ROM", "")
@@ -188,7 +189,7 @@ def main() -> int:
         print("usage: python tools/build_unit_names.py <path to your dumped romfs folder>")
         return 2
     names = texts(ROM)
-    path = os.path.join(HERE, "unit_ids.json")
+    path = os.path.join(DATA, "unit_ids.json")
     units = json.load(open(path, encoding="utf8"))
     todo = changed = 0
     for meta in units.values():

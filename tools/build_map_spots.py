@@ -33,8 +33,9 @@ import re
 import struct
 import sys
 
-HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # repo root
-sys.path.insert(0, HERE)
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # repo root
+DATA = os.path.join(ROOT, "data")
+sys.path.insert(0, ROOT)
 from fefw.model import fefw_core as core          # noqa: E402
 import msbt                       # noqa: E402
 
@@ -145,7 +146,7 @@ def main() -> int:
 
     out = {"v": 1, "kinds": {str(k): v for k, v in KINDS.items()},
            "spots": spots, "roads": roads}
-    path = os.path.join(HERE, "map_spots.json")
+    path = os.path.join(DATA, "map_spots.json")
     with open(path, "w", encoding="utf8") as fh:
         json.dump(out, fh, ensure_ascii=False, separators=(",", ":"))
     places = [s for s in spots if s[3] < FIRST_HIDDEN_KIND]

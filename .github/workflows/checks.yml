@@ -38,7 +38,7 @@ jobs:
                          Path('fefw/pages'), Path('tools')):
               for path in folder.glob('*.py'):
                   py_compile.compile(str(path), doraise=True)
-          for path in Path('.').glob('*.json'):
+          for path in Path('data').glob('*.json'):
               json.loads(path.read_text(encoding='utf-8'))
           for name in ('editor', 'fefw.pages.advanced', 'fefw.pages.story_page',
                        'fefw.pages.unit_entry_page', 'fefw.pages.tutorial_page',

@@ -18,8 +18,9 @@ import os
 import re
 import sys
 
-HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # repo root
-sys.path.insert(0, HERE)
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # repo root
+DATA = os.path.join(ROOT, "data")
+sys.path.insert(0, ROOT)
 from fefw.model import fefw_core as core                      # noqa: E402
 from fefw.content.flag_labels import apply_labels         # noqa: E402
 
@@ -52,7 +53,7 @@ def game_strings(gamedata: str):
 
 def main() -> int:
     if len(sys.argv) == 2 and sys.argv[1] in ('--refresh-labels', '--check-labels'):
-        path = os.path.join(HERE, 'flag_names.json')
+        path = os.path.join(DATA, 'flag_names.json')
         with open(path, encoding='utf8') as fh:
             raw = json.load(fh)
         names = {int(h, 16): row for h, row in raw.items()}
@@ -82,7 +83,7 @@ def main() -> int:
     for s in sorted(game_strings(gamedata)):
         add(s)
 
-    sup = json.load(open(os.path.join(HERE, "supports.json"), encoding="utf8"))
+    sup = json.load(open(os.path.join(DATA, "supports.json"), encoding="utf8"))
     for pair in sup.get("pairs", []):
         a, b = pair.get("a_en") or pair["a"], pair.get("b_en") or pair["b"]
         for rank, h in (pair.get("flags") or {}).items():
@@ -91,7 +92,7 @@ def main() -> int:
                                      "label": "Support %s - %s (%s)" % (a, b, rank),
                                      "kind": "support"}
 
-    units = json.load(open(os.path.join(HERE, "unit_ids.json"), encoding="utf8"))
+    units = json.load(open(os.path.join(DATA, "unit_ids.json"), encoding="utf8"))
     seen = set()
     for meta in units.values():
         pid = (meta or {}).get("pid") or ""
@@ -106,7 +107,7 @@ def main() -> int:
         add("面識_" + key, "Met: %s" % label)
 
     apply_labels(names)
-    path = os.path.join(HERE, "flag_names.json")
+    path = os.path.join(DATA, "flag_names.json")
     out = {"%08x" % h: v for h, v in names.items()}
     with open(path, "w", encoding="utf8") as fh:
         json.dump(out, fh, ensure_ascii=False, separators=(",", ":"))

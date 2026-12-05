@@ -19,7 +19,8 @@ import os
 import struct
 import sys
 
-HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # repo root
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # repo root
+DATA = os.path.join(ROOT, "data")
 ROM = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("FEFW_ROM", "")
 
 U64 = lambda d, o: struct.unpack_from("<Q", d, o)[0]   # noqa: E731
@@ -79,13 +80,13 @@ def main() -> int:
                 single.add(fnv1_64_low32(key))
     out = {"single": sorted("%08x" % h for h in single)}
     try:  # keep the hand-kept list of reported one-per-slot consumables
-        with open(os.path.join(HERE, "item_stack.json"), encoding="utf8") as fh:
+        with open(os.path.join(DATA, "item_stack.json"), encoding="utf8") as fh:
             reported = json.load(fh).get("reported_single")
         if reported:
             out["reported_single"] = reported
     except (OSError, ValueError):
         pass
-    with open(os.path.join(HERE, "item_stack.json"), "w", encoding="utf8") as fh:
+    with open(os.path.join(DATA, "item_stack.json"), "w", encoding="utf8") as fh:
         json.dump(out, fh, indent=0)
     print(f"{len(single)} items take a slot of their own -> item_stack.json")
     return 0

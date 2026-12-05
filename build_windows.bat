@@ -17,12 +17,12 @@ if errorlevel 1 goto failed
 
 echo Building the executable...
 uv run pyinstaller --noconfirm --onefile --windowed --name "FEFW Save Editor" ^
-  --add-data "unit_catalog.json;." --add-data "unit_ids.json;." --add-data "item_ids.json;." --add-data "job_ids.json;." ^
-  --add-data "supports.json;." --add-data "support_points.json;." --add-data "item_stack.json;." ^
-  --add-data "flag_names.json;." --add-data "skill_ids.json;." --add-data "map_spots.json;." ^
-  --add-data "tutorial_names.json;." --add-data "fast_travel_names.json;." ^
-  --add-data "deed_names.json;." --add-data "ride_names.json;." ^
-  --add-data "boon_catalog.json;." --add-data "facility_names.json;." ^
+  --add-data "data/unit_catalog.json;data" --add-data "data/unit_ids.json;data" --add-data "data/item_ids.json;data" --add-data "data/job_ids.json;data" ^
+  --add-data "data/supports.json;data" --add-data "data/support_points.json;data" --add-data "data/item_stack.json;data" ^
+  --add-data "data/flag_names.json;data" --add-data "data/skill_ids.json;data" --add-data "data/map_spots.json;data" ^
+  --add-data "data/tutorial_names.json;data" --add-data "data/fast_travel_names.json;data" ^
+  --add-data "data/deed_names.json;data" --add-data "data/ride_names.json;data" ^
+  --add-data "data/boon_catalog.json;data" --add-data "data/facility_names.json;data" ^
   editor.py
 if errorlevel 1 goto failed
 

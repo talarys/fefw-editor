@@ -19,8 +19,9 @@ import re
 import sys
 import unicodedata
 
-HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # repo root
-sys.path.insert(0, HERE)
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # repo root
+DATA = os.path.join(ROOT, "data")
+sys.path.insert(0, ROOT)
 import msbt                                   # noqa: E402
 
 ROM = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("FEFW_ROM", "")
@@ -154,7 +155,7 @@ def main() -> int:
               "       (or set FEFW_ROM to it)")
         return 2
     names = jp_to_en_all(ROM)
-    path = os.path.join(HERE, "item_ids.json")
+    path = os.path.join(DATA, "item_ids.json")
     items = json.load(open(path, encoding="utf8"))
     changed = matched = 0
     for meta in items.values():

@@ -365,7 +365,7 @@ PNGs into `icons/items/` and `icons/units/` to use real images; see
 | `fefw/pages/` | Feature pages: units, convoy, supports, classes, story and the advanced pages |
 | `fefw/model/` | Save parsing, edits, checksums and writing |
 | `fefw/content/` | Story, supports, facilities, tutorials and flag catalogues |
-| `.json` files | Name tables and catalogues loaded by the editor |
+| `data/` | Name tables and catalogues loaded by the editor |
 | `tools/` | Rebuild name and item tables from your own game dump |
 | `icons/` | Optional item and unit images |
 | `pyproject.toml`, `uv.lock`, `.python-version` | uv project and pinned dependencies |
@@ -381,7 +381,7 @@ and [unit creation](https://github.com/Destorino5/fefw-editor/tree/feature/unit-
 
 ### Rebuilding the name tables
 
-The `.json` name tables come from the game's own data. To rebuild them for a
+The name tables in `data/` come from the game's own data. To rebuild them for a
 different game version, point the scripts at a romfs dump of your own copy of
 the game:
 

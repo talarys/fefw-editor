@@ -16,8 +16,9 @@ import re
 import struct
 import sys
 
-HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # repo root
-sys.path.insert(0, HERE)
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # repo root
+DATA = os.path.join(ROOT, "data")
+sys.path.insert(0, ROOT)
 from fefw.model import fefw_core as core                      # noqa: E402
 
 ROM = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("FEFW_ROM", "")
@@ -53,7 +54,7 @@ def main() -> int:
     for sid in sid_keys():
         jp = sid[4:]
         out["%08x" % core.id_hash(sid)] = {"sid": sid, "jp": jp, "en": jp_to_en.get(jp, "")}
-    path = os.path.join(HERE, "skill_ids.json")
+    path = os.path.join(DATA, "skill_ids.json")
     with open(path, "w", encoding="utf8") as fh:
         json.dump(out, fh, ensure_ascii=False, separators=(",", ":"))
     named = sum(1 for v in out.values() if v["en"])
